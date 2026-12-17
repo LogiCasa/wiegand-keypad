@@ -1,102 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Logi.casa Wiegand Keypad – Firmware installer</title>
-  <meta name="description" content="Install the ESPHome firmware for the Logi.casa Wiegand Keypad module straight from your browser.">
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-  <style>
-    :root {
-      --bg: #f6f7f5; --card: #ffffff; --text: #1d2420; --muted: #5d6762;
-      --accent: #2f7d5b; --accent-dark: #22603f; --line: #e3e7e4; --warn: #9a5b00;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #141816; --card: #1d2320; --text: #e9eeeb; --muted: #a2aca7;
-              --accent: #4fae84; --accent-dark: #3c9670; --line: #2c3430; --warn: #e0a54a; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-           background: var(--bg); color: var(--text); line-height: 1.55; }
-    header { padding: 48px 20px 28px; text-align: center; }
-    header .brand { font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-    header h1 { margin: 8px 0 6px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
-    header p { margin: 0 auto; max-width: 620px; color: var(--muted); }
-    main { max-width: 820px; margin: 0 auto; padding: 0 20px 56px; display: grid; gap: 18px; }
-    section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-    .install { text-align: center; padding: 30px 24px; }
-    esp-web-install-button button[slot="activate"] {
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 14px 28px;
-      font-size: 1.05rem; font-weight: 600; cursor: pointer; }
-    esp-web-install-button button[slot="activate"]:hover { background: var(--accent-dark); }
-    .note { color: var(--muted); font-size: .92rem; margin-top: 12px; }
-    .warn { color: var(--warn); }
-    ol, ul { margin: 0; padding-left: 1.25rem; }
-    li + li { margin-top: 6px; }
-    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; }
-    code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .9em; }
-    pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: .85rem; }
-    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
-    a { color: var(--accent); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4EC3E0">
+<meta name="description" content="Install the firmware on your Logi.casa Wiegand Keypad module straight from your browser.">
+<title>Install the firmware – Logi.casa</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+:root{
+  --blue:#4EC3E0; --green:#00965E;
+  --blue-strong:#0A7B97; --green-strong:#00784B; --on-strong:#fff;
+  --blue-ink:#0A7B97; --green-ink:#007A4D;
+  --blue-tint:#E7F6FA; --green-tint:#E5F5EE;
+  --ink:#10303A; --ink-2:#4A6770; --line:#D5E4EA; --bg:#F2F8FA; --surface:#fff;
+  --warn:#8A5300;
+  --shadow:0 1px 2px rgba(16,48,58,.06),0 6px 20px rgba(16,48,58,.05);
+  --radius:18px;
+  --font:"Futura","Futura PT","Century Gothic","Avenir Next","Avenir","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --blue-strong:#4EC3E0; --green-strong:#2FBF86; --on-strong:#04222B;
+    --blue-ink:#7FD6EC; --green-ink:#5BD8A6;
+    --blue-tint:#0F2E38; --green-tint:#0B2D24;
+    --ink:#E7F4F7; --ink-2:#9CB8C1; --line:#25444D; --bg:#0A171C; --surface:#10252C;
+    --warn:#F2B654;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+a{color:var(--blue-ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none}
+.brand .mark{height:40px;width:auto;display:block}
+.brand .word{height:21px;width:auto;display:block}
+.nav{display:flex;gap:4px;margin-right:4px}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;text-decoration:none;color:var(--ink-2)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--green-tint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;transition:border-color .15s,background-color .15s}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--green-strong);border-color:var(--green-strong);color:var(--on-strong)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{min-height:34px;padding:0 12px;font-size:.92rem}
+.btn.big{min-height:52px;padding:0 26px;font-size:1.08rem}
+.lang{min-width:46px;padding:0 10px}
+
+/* intro */
+.intro{padding:30px 0 6px}
+.intro h1{font-size:clamp(1.75rem,3.4vw,2.4rem);font-weight:700}
+.intro p{max-width:62ch;color:var(--ink-2);margin-top:8px}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.panel h2{font-size:1.25rem;margin-bottom:6px}
+.panel > p{color:var(--ink-2);max-width:64ch}
+.hint{color:var(--ink-2);font-size:.9rem;display:flex;gap:8px;align-items:flex-start}
+.meta{color:var(--ink-2);font-size:.92rem}
+.dl-steps{margin:8px 0 0;padding-left:22px;display:grid;gap:14px}
+.inst-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin:22px 0 16px}
+.install-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;min-height:260px}
+.inst-logo{height:96px;width:auto}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
+.warn-text{color:var(--warn);font-weight:600}
+.stack{display:grid;gap:16px}
+
+/* wiring */
+.wires{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.wire{border-radius:14px;padding:14px;border-left:7px solid;background:var(--blue-tint);border-color:var(--blue)}
+.wire.out{background:var(--green-tint);border-color:var(--green)}
+.wire b{display:block;font-size:1.02rem;margin-bottom:4px}
+.wire span{color:var(--ink-2);font-size:.93rem}
+
+/* next steps */
+.next-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.next-item{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px;border-left:7px solid}
+.next-item.in{background:var(--blue-tint);border-color:var(--blue)}
+.next-item.out{background:var(--green-tint);border-color:var(--green)}
+.next-item p{margin-bottom:10px}
+.next-item > .ic{width:1.6em;height:1.6em;margin-top:2px}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+pre.code{margin:10px 0 0;overflow:auto;background:#0E252C;color:#DDEFF4;border-radius:14px;padding:14px 16px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+@media(max-width:820px){.inst-grid,.next-grid,.wires{grid-template-columns:1fr}}
+
+/* footer */
+.foot{margin-top:46px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--ink-2);font-size:.92rem}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.foot img{height:56px;width:auto}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-left:auto}
+@media(max-width:640px){
+  .brand .word{display:none}
+  .foot nav{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">Logi.casa</div>
-    <h1>Wiegand Keypad module</h1>
-    <p>Connect a Wiegand keypad / RFID card reader to Home Assistant with ESPHome. Card scans arrive as Home Assistant tags, key presses and PIN codes as events.</p>
-  </header>
 
-  <main>
-    <section class="install">
-      <h2>Install the firmware</h2>
-      <esp-web-install-button manifest="firmware/wiegand-keypad.manifest.json">
-        <button slot="activate">Connect &amp; install</button>
-        <span slot="unsupported" class="warn">Your browser can't flash devices. Please use Google Chrome or Microsoft Edge on a computer.</span>
-        <span slot="not-allowed" class="warn">Installing requires a secure (https) connection.</span>
-      </esp-web-install-button>
-      <p class="note">Connect the XIAO ESP32-C6 to your computer with a USB-C data cable, then click the button and pick the serial port.<br>
-        After installing you can enter your Wi-Fi details right here.</p>
-    </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></symbol>
+  </defs>
+</svg>
 
-    <section>
-      <h2>Getting started</h2>
-      <ol>
-        <li>Install the firmware with the button above and set up Wi-Fi when asked. Alternatively, power the module and connect to the <code>wiegand-keypad</code> hotspot to enter your Wi-Fi details.</li>
-        <li>Home Assistant discovers the module automatically. Click <strong>Configure</strong> in <em>Settings → Devices &amp; services</em>.</li>
-        <li>Optional: <strong>Take control</strong> in the ESPHome Device Builder to customise the configuration. Firmware updates are offered in Home Assistant as long as you don't.</li>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://www.logi.casa" target="_blank" rel="noopener" aria-label="Logi.casa">
+      <img class="mark" src="assets/logo-icon.png" alt="">
+      <img class="word" src="assets/logo-text.png" alt="Logi.casa">
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="#install" aria-current="page" data-i18n="nav.install"></a>
+    </nav>
+    <button class="btn lang" id="langBtn" type="button"></button>
+  </div>
+</header>
+
+<main class="wrap" id="install">
+  <section class="intro">
+    <h1 data-i18n="inst.title"></h1>
+    <p data-i18n="inst.tag"></p>
+  </section>
+
+  <div class="inst-grid">
+    <section class="panel">
+      <h2 data-i18n="inst.prep"></h2>
+      <ol class="dl-steps">
+        <li data-i18n="inst.p1"></li>
+        <li data-i18n="inst.p2"></li>
+        <li data-i18n="inst.p3"></li>
+        <li data-i18n="inst.p4"></li>
       </ol>
+      <p class="hint" style="margin-top:14px"><svg class="ic"><use href="#i-chip"/></svg><span data-i18n="inst.boot"></span></p>
+    </section>
+    <section class="panel install-card">
+      <img class="inst-logo" src="assets/logo-icon.png" alt="">
+      <p class="meta" id="fwVersion"></p>
+      <esp-web-install-button manifest="firmware/wiegand-keypad.manifest.json">
+        <button slot="activate" type="button" class="btn primary big"><svg class="ic"><use href="#i-chip"/></svg><span data-i18n="inst.btn"></span></button>
+        <span slot="unsupported" class="warn-text" data-i18n="inst.unsupported"></span>
+        <span slot="not-allowed" class="warn-text" data-i18n="inst.notallowed"></span>
+      </esp-web-install-button>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <h2 data-i18n="wire.title"></h2>
+      <div class="wires">
+        <div class="wire"><b data-i18n="wire.in.h"></b><span data-i18n="wire.in.t"></span></div>
+        <div class="wire out"><b data-i18n="wire.out.h"></b><span data-i18n="wire.out.t"></span></div>
+        <div class="wire out"><b data-i18n="wire.wg.h"></b><span data-i18n="wire.wg.t"></span></div>
+      </div>
+      <p class="hint" style="margin-top:12px"><svg class="ic"><use href="#i-key"/></svg><span data-i18n="wire.note"></span></p>
     </section>
 
-    <section>
-      <h2>Wiring</h2>
-      <table>
-        <tr><th>Terminal</th><th>Connection</th></tr>
-        <tr><td>24 VDC IN</td><td>24 V DC power supply</td></tr>
-        <tr><td>12 VDC OUT</td><td>Keypad power (+12 V and GND)</td></tr>
-        <tr><td>WIEGAND</td><td>Keypad D0 and D1 (data lines, 5 V)</td></tr>
-      </table>
-      <p class="note">Set the keypad to Wiegand 26 or Wiegand 34 output. The keypad's GND must be connected to the GND of the 12 VDC OUT terminal.</p>
-    </section>
-
-    <section>
-      <h2>In Home Assistant</h2>
-      <ul>
-        <li><strong>Card / tag:</strong> every scan is sent as a Home Assistant tag (<em>Settings → Tags</em>) and shown in <em>Last tag</em>.</li>
-        <li><strong>PIN code:</strong> type 4–6 digits and press <strong>#</strong>. Home Assistant receives the event <code>esphome.keypad_pin</code> and <em>CodeReceived</em> switches on for 2 seconds. Press <strong>*</strong> to start over. The code is never stored in an entity.</li>
-        <li><strong>Permissions:</strong> enable <em>Allow the device to perform Home Assistant actions</em> for this device in the ESPHome integration.</li>
-        <li><strong>Antenna:</strong> the <em>External antenna</em> switch selects the U.FL antenna. Without Wi-Fi for 90 seconds the module switches back to the internal antenna.</li>
-      </ul>
-      <p class="note">Keep PIN codes out of the history database (<code>configuration.yaml</code>):</p>
-<pre>recorder:
-  exclude:
-    event_types:
-      - esphome.keypad_pin</pre>
-      <p class="note">Example automation (disarm Alarmo with the keypad):</p>
-<pre>triggers:
+    <section class="panel">
+      <h2 data-i18n="next.title"></h2>
+      <div class="next-grid">
+        <div class="next-item in"><svg class="ic"><use href="#i-sparkle"/></svg><div>
+          <p data-i18n="next.1"></p>
+          <a class="btn small" href="https://esphome.io/guides/getting_started_hassio/" target="_blank" rel="noopener"><span data-i18n="next.esphome"></span><svg class="ic"><use href="#i-external"/></svg></a>
+        </div></div>
+        <div class="next-item out"><svg class="ic"><use href="#i-lock"/></svg><div>
+          <p data-i18n="next.2"></p>
+          <p data-i18n="next.3"></p>
+        </div></div>
+        <div class="next-item in"><svg class="ic"><use href="#i-key"/></svg><div>
+          <p data-i18n="next.4"></p>
+<pre class="code">triggers:
   - trigger: event
     event_type: esphome.keypad_pin
 actions:
@@ -105,12 +196,146 @@ actions:
       entity_id: alarm_control_panel.alarmo
     data:
       code: "{{ trigger.event.data.pin }}"</pre>
+        </div></div>
+        <div class="next-item out"><svg class="ic"><use href="#i-lock"/></svg><div>
+          <p data-i18n="next.5"></p>
+<pre class="code">recorder:
+  exclude:
+    event_types:
+      - esphome.keypad_pin</pre>
+        </div></div>
+        <div class="next-item in"><svg class="ic"><use href="#i-wifi"/></svg><div>
+          <p data-i18n="next.6"></p>
+        </div></div>
+      </div>
     </section>
-  </main>
+  </div>
+</main>
 
-  <footer>
-    Logi.casa · Powered by <a href="https://esphome.io">ESPHome</a> and <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> ·
-    <a href="https://github.com/LogiCasa/wiegand-keypad">Source on GitHub</a>
-  </footer>
+<footer class="foot">
+  <div class="wrap">
+    <a href="https://www.logi.casa" target="_blank" rel="noopener"><img src="assets/logo-full.png" alt="Logi.casa"></a>
+    <span data-i18n="foot.text"></span>
+    <nav>
+      <a href="https://www.logi.casa" target="_blank" rel="noopener" data-i18n="foot.site"></a>
+      <a href="https://github.com/LogiCasa/wiegand-keypad" target="_blank" rel="noopener" data-i18n="foot.source"></a>
+      <a href="https://logi.casa/ticket/" target="_blank" rel="noopener" data-i18n="foot.support"></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+const I18N = {
+  en: {
+    'nav.install': 'Install',
+    'inst.title': 'Install the firmware',
+    'inst.tag': 'Flash the latest firmware to your Logi.casa Wiegand Keypad module straight from your browser. Card scans reach Home Assistant as tags, PIN codes as events.',
+    'inst.prep': 'Before you start',
+    'inst.p1': 'Take the Seeed Studio XIAO ESP32-C6 off the board, or disconnect the 24 V supply.',
+    'inst.p2': 'Connect the XIAO to your computer with a USB-C cable that can carry data.',
+    'inst.p3': 'Click Install firmware and choose the serial port of the XIAO.',
+    'inst.p4': 'After installing, enter your Wi-Fi details when asked. Then put the XIAO back on the board.',
+    'inst.boot': 'No port shown? Hold the BOOT button on the XIAO while you plug in the USB cable, then try again.',
+    'inst.btn': 'Install firmware', 'inst.version': 'Latest version: {v}',
+    'inst.noversion': 'No firmware is published on this page yet.',
+    'inst.unsupported': 'Your browser cannot flash over USB. Use Chrome or Edge on a computer.',
+    'inst.notallowed': 'Flashing needs a secure (https) connection.',
+    'wire.title': 'Wiring',
+    'wire.in.h': '24 VDC IN', 'wire.in.t': '24 V DC power supply.',
+    'wire.out.h': '12 VDC OUT', 'wire.out.t': 'Power for the keypad (+12 V and GND).',
+    'wire.wg.h': 'WIEGAND', 'wire.wg.t': 'Data lines D0 and D1 of the keypad.',
+    'wire.note': 'Set the keypad to Wiegand 26 or Wiegand 34 output. The keypad GND goes to the GND of the 12 VDC OUT terminal.',
+    'next.title': 'What next?',
+    'next.1': 'Home Assistant finds the module by itself. Click Configure, or take control of it in ESPHome Builder.',
+    'next.esphome': 'ESPHome in Home Assistant',
+    'next.2': 'In the ESPHome integration, open the settings of the module and enable "Allow the device to perform Home Assistant actions". Without it, no tags or PIN codes come in.',
+    'next.3': 'Card scans then appear under Settings → Tags.',
+    'next.4': 'Type a PIN of 4–6 digits and press #. Home Assistant receives the event esphome.keypad_pin; press * to start over. Example: disarm Alarmo with the keypad.',
+    'next.5': 'PIN codes are never stored in an entity and key presses are not logged. Keep them out of the history database too:',
+    'next.6': 'Using the U.FL connector? Turn on the External antenna switch. Without Wi-Fi for 90 seconds, the module switches back to the internal antenna.',
+    'foot.text': 'Made for the Logi.casa Wiegand Keypad module.',
+    'foot.site': 'Logi.casa', 'foot.source': 'Source code', 'foot.support': 'Support'
+  },
+  nl: {
+    'nav.install': 'Installeren',
+    'inst.title': 'Firmware installeren',
+    'inst.tag': 'Flash de nieuwste firmware op je Logi.casa Wiegand Keypad-module, rechtstreeks vanuit je browser. Badges komen in Home Assistant binnen als tags, pincodes als events.',
+    'inst.prep': 'Voor je begint',
+    'inst.p1': 'Haal de Seeed Studio XIAO ESP32-C6 van het bord, of koppel de 24 V-voeding los.',
+    'inst.p2': 'Verbind de XIAO met je computer via een USB-C-kabel die data kan doorgeven.',
+    'inst.p3': 'Klik op Firmware installeren en kies de seriële poort van de XIAO.',
+    'inst.p4': 'Vul na het installeren je wifi-gegevens in als daarom gevraagd wordt. Plaats de XIAO daarna terug op het bord.',
+    'inst.boot': 'Verschijnt er geen poort? Houd de BOOT-knop op de XIAO ingedrukt terwijl je de USB-kabel insteekt en probeer opnieuw.',
+    'inst.btn': 'Firmware installeren', 'inst.version': 'Nieuwste versie: {v}',
+    'inst.noversion': 'Op deze pagina is nog geen firmware gepubliceerd.',
+    'inst.unsupported': 'Je browser kan niet via USB flashen. Gebruik Chrome of Edge op een computer.',
+    'inst.notallowed': 'Flashen vereist een beveiligde (https) verbinding.',
+    'wire.title': 'Aansluiten',
+    'wire.in.h': '24 VDC IN', 'wire.in.t': 'Voeding van 24 V DC.',
+    'wire.out.h': '12 VDC OUT', 'wire.out.t': 'Voeding voor het keypad (+12 V en GND).',
+    'wire.wg.h': 'WIEGAND', 'wire.wg.t': 'Datalijnen D0 en D1 van het keypad.',
+    'wire.note': 'Zet het keypad op Wiegand 26- of Wiegand 34-uitvoer. De GND van het keypad gaat naar de GND van de 12 VDC OUT-klem.',
+    'next.title': 'En dan?',
+    'next.1': 'Home Assistant vindt de module vanzelf. Klik op Configureren, of neem hem over in ESPHome Builder.',
+    'next.esphome': 'ESPHome in Home Assistant',
+    'next.2': 'Open in de ESPHome-integratie de instellingen van de module en vink "Allow the device to perform Home Assistant actions" aan. Zonder dat vinkje komen er geen badges of pincodes binnen.',
+    'next.3': 'Gescande badges verschijnen dan onder Instellingen → Tags.',
+    'next.4': 'Typ een pincode van 4–6 cijfers en druk op #. Home Assistant krijgt het event esphome.keypad_pin; met * begin je opnieuw. Voorbeeld: Alarmo uitschakelen met het keypad.',
+    'next.5': 'Pincodes worden nooit in een entiteit bewaard en toetsaanslagen worden niet gelogd. Houd ze ook uit de geschiedenisdatabase:',
+    'next.6': 'Gebruik je de U.FL-aansluiting? Zet dan de schakelaar External antenna aan. Zonder wifi gedurende 90 seconden schakelt de module terug naar de interne antenne.',
+    'foot.text': 'Gemaakt voor de Logi.casa Wiegand Keypad-module.',
+    'foot.site': 'Logi.casa', 'foot.source': 'Broncode', 'foot.support': 'Support'
+  }
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage may be unavailable */ } }
+};
+let lang = store.get('logicasa.lang') || ((navigator.language || 'en').toLowerCase().startsWith('nl') ? 'nl' : 'en');
+let fwVersion = null;
+
+function t(key, p) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in p ? p[k] : m));
+  return s;
+}
+
+function paintVersion() {
+  const el = $('#fwVersion');
+  if (fwVersion === null) el.textContent = '';
+  else el.textContent = fwVersion ? t('inst.version', { v: fwVersion }) : t('inst.noversion');
+}
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.title = t('inst.title') + ' – Logi.casa';
+  $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  const lb = $('#langBtn');
+  lb.textContent = lang === 'en' ? 'NL' : 'EN';
+  lb.setAttribute('aria-label', lang === 'en' ? 'Nederlands' : 'English');
+  lb.title = lb.getAttribute('aria-label');
+  paintVersion();
+}
+
+$('#langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'nl' : 'en';
+  store.set('logicasa.lang', lang);
+  applyI18n();
+});
+
+fetch('firmware/wiegand-keypad.manifest.json', { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('no manifest'))))
+  .then((m) => { fwVersion = m.version || ''; paintVersion(); })
+  .catch(() => { fwVersion = ''; paintVersion(); });
+
+applyI18n();
+})();
+</script>
 </body>
 </html>

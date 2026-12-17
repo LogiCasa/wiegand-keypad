@@ -1,0 +1,29 @@
+# Factory firmware: what is flashed from the install page and shipped on new modules.
+# After adoption in the ESPHome Device Builder only wiegand-keypad.yaml is used.
+packages:
+  core: !include wiegand-keypad.yaml
+
+esphome:
+  project:
+    name: logicasa.wiegand-keypad
+    version: dev  # Replaced by the GitHub workflow with the release version
+
+dashboard_import:
+  package_import_url: github://LogiCasa/wiegand-keypad/wiegand-keypad.yaml@main
+
+# Wi-Fi provisioning over Bluetooth LE and over USB (from the install page).
+improv_ble:
+  authorizer: none
+
+improv_serial:
+
+# Pull OTA updates from the GitHub Pages site.
+http_request:
+
+ota:
+  - platform: http_request
+
+update:
+  - platform: http_request
+    name: Firmware
+    source: https://logicasa.github.io/wiegand-keypad/firmware/wiegand-keypad.manifest.json

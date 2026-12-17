@@ -1,0 +1,174 @@
+# Logi.casa Wiegand Keypad module
+# Seeed Studio XIAO ESP32-C6 on the Logi.casa Wiegand carrier board.
+#
+# Carrier board wiring (via BSS138 level shifters, 5 V keypad side -> 3.3 V ESP side):
+#   Wiegand D0  -> XIAO D0 (GPIO0)
+#   Wiegand D1  -> XIAO D1 (GPIO1)
+# XIAO internal pins (not on the headers):
+#   GPIO3  -> RF switch power   (LOW = enabled)
+#   GPIO14 -> antenna select    (LOW = on-board ceramic, HIGH = external U.FL)
+#   GPIO15 -> user LED          (LOW = on)
+
+substitutions:
+  name: wiegand-keypad
+  friendly_name: Wiegand Keypad
+  # PIN entry: digits, finished with "#" and cleared with "*"
+  pin_min_length: "4"
+  pin_max_length: "6"
+  pin_timeout: 5s
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  # One firmware for every module: the MAC suffix keeps device names unique.
+  name_add_mac_suffix: true
+  on_boot:
+    priority: 800
+    then:
+      # Power the RF switch so the antenna selection works.
+      - output.turn_off: rf_switch_power
+
+esp32:
+  board: esp32-c6-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ap:
+  on_disconnect:
+    - script.execute: antenna_fallback
+  on_connect:
+    - script.stop: antenna_fallback
+
+captive_portal:
+
+status_led:
+  pin:
+    number: GPIO15
+    inverted: true
+    ignore_strapping_warning: true
+
+# ---------------------------------------------------------------------------
+# Antenna selection (internal ceramic / external U.FL)
+# ---------------------------------------------------------------------------
+output:
+  - platform: gpio
+    id: rf_switch_power
+    pin: GPIO3
+
+switch:
+  - platform: gpio
+    id: external_antenna
+    name: External antenna
+    icon: mdi:antenna
+    pin: GPIO14
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+
+script:
+  # Falls back to the internal antenna when Wi-Fi stays down on the external one
+  # (e.g. external selected but no antenna connected).
+  - id: antenna_fallback
+    mode: restart
+    then:
+      - delay: 90s
+      - if:
+          condition:
+            and:
+              - not:
+                  wifi.connected:
+              - switch.is_on: external_antenna
+          then:
+            - logger.log:
+                level: WARN
+                format: "No Wi-Fi on external antenna, switching back to internal antenna"
+            - switch.turn_off: external_antenna
+
+# ---------------------------------------------------------------------------
+# Wiegand keypad / card reader
+# ---------------------------------------------------------------------------
+wiegand:
+  - id: reader
+    d0: GPIO0
+    d1: GPIO1
+    # Key presses are deliberately not logged or sent anywhere: they would reveal the PIN.
+    on_tag:
+      - logger.log:
+          format: "Tag scanned: %s"
+          args: ["x.c_str()"]
+      - homeassistant.tag_scanned: !lambda "return x;"
+      - text_sensor.template.publish:
+          id: last_tag
+          state: !lambda "return x;"
+
+# PIN code entry: digits, then "#" (enter). "*" (clear) cancels.
+# The code is only sent as the Home Assistant event "esphome.keypad_pin" (never stored in an entity).
+# "CodeReceived" switches on for 2 seconds, like in the previous keypad firmware.
+key_collector:
+  - id: pincode_reader
+    source_id: reader
+    min_length: ${pin_min_length}
+    max_length: ${pin_max_length}
+    end_keys: "#"
+    end_key_required: true
+    clear_keys: "*"
+    allowed_keys: "0123456789"
+    timeout: ${pin_timeout}
+    on_result:
+      - homeassistant.event:
+          event: esphome.keypad_pin
+          data:
+            device: !lambda "return App.get_name();"
+            pin: !lambda "return std::string(x.begin(), x.end());"
+      - binary_sensor.template.publish:
+          id: codeinput
+          state: true
+      - delay: 2s
+      - binary_sensor.template.publish:
+          id: codeinput
+          state: false
+    on_timeout:
+      - binary_sensor.template.publish:
+          id: codeinput
+          state: false
+
+binary_sensor:
+  - platform: template
+    name: CodeReceived
+    id: codeinput
+
+text_sensor:
+  # Entities from the previous keypad firmware
+  - platform: template
+    name: Last Code
+    id: last_code
+    icon: mdi:clock-start
+  - platform: template
+    id: last_tag
+    name: Last tag
+    icon: mdi:card-account-details
+  - platform: wifi_info
+    ip_address:
+      name: IP address
+      entity_category: diagnostic
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 30s
+    entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: config

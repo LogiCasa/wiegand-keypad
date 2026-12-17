@@ -1,0 +1,102 @@
+blueprint:
+  name: Logi.casa Wiegand Keypad – access
+  description: |-
+    Run an action when the right PIN code or an allowed badge is used on a Logi.casa Wiegand Keypad module, and (optionally) another action when a wrong code or an unknown badge is used.
+
+    **Before you start**
+    1. Create a text helper for the PIN code: *Settings → Devices & services → Helpers → Create helper → Text*. Set *Display mode* to *Password* and the maximum length to 6. Type the code (4–6 digits) in that helper; you can change it there at any time.
+    2. Scan each badge once on the keypad, so it appears under *Settings → Tags*.
+    3. In the ESPHome integration, enable *Allow the device to perform Home Assistant actions* for the keypad.
+
+    In your actions you can use `{{ access_method }}` (`code` or `badge`) and `{{ tag_id }}` (the badge ID, empty for a code).
+  domain: automation
+  author: Logi.casa
+  source_url: https://github.com/LogiCasa/wiegand-keypad/blob/main/blueprints/wiegand-keypad-access.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    keypad_section:
+      name: Keypad
+      icon: mdi:dialpad
+      input:
+        keypad:
+          name: Keypad
+          description: The Wiegand Keypad module (ESPHome device).
+          selector:
+            device:
+              filter:
+                - integration: esphome
+                  manufacturer: logicasa
+                  model: wiegand-keypad
+        code_helper:
+          name: PIN code helper
+          description: >-
+            Text helper that holds the PIN code (4–6 digits). Leave empty if
+            this automation should only react to badges.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: input_text
+        badges:
+          name: Allowed badges
+          description: >-
+            One or more badges. Leave empty if this automation should only
+            react to the PIN code.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: tag
+    actions_section:
+      name: Actions
+      icon: mdi:play-circle-outline
+      input:
+        granted_actions:
+          name: Access granted
+          description: What to do when the right code or an allowed badge is used.
+          selector:
+            action: {}
+        denied_actions:
+          name: Access denied (optional)
+          description: What to do when a wrong code or an unknown badge is used.
+          default: []
+          selector:
+            action: {}
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+variables:
+  code_entity: !input code_helper
+  badge_entities: !input badges
+  access_method: "{{ trigger.id }}"
+  tag_id: "{{ trigger.event.data.tag_id if trigger.id == 'badge' else '' }}"
+  granted: >-
+    {%- if trigger.id == 'code' -%}
+      {%- set code = states(code_entity) if code_entity else '' -%}
+      {{ code | length >= 4 and trigger.event.data.pin == code }}
+    {%- else -%}
+      {{ trigger.event.data.tag_id in (badge_entities | map('state_attr', 'tag_id') | select('string') | list) }}
+    {%- endif -%}
+
+triggers:
+  - trigger: event
+    event_type: esphome.keypad_pin
+    event_data:
+      device_id: !input keypad
+    id: code
+  - trigger: event
+    event_type: tag_scanned
+    event_data:
+      device_id: !input keypad
+    id: badge
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ granted }}"
+    then: !input granted_actions
+    else: !input denied_actions

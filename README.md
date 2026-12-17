@@ -32,6 +32,17 @@ Power: 24 V DC in → 12 V for the keypad (AP63301) and 5 V for the XIAO (AP6320
 The keypad must be set to Wiegand 26 or Wiegand 34 output. Some keypads label `*`/`#` as ESC/ENT;
 check the ESPHome log to see which key code you get.
 
+## Blueprint: access with PIN code and badges
+
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FLogiCasa%2Fwiegand-keypad%2Fblob%2Fmain%2Fblueprints%2Fwiegand-keypad-access.yaml)
+
+`blueprints/wiegand-keypad-access.yaml` makes an access automation in a few clicks:
+
+- pick the keypad, a **text helper** that holds the PIN code (4–6 digits, display mode *Password*) and one or more **badges** (from *Settings → Tags*);
+- add the action to run when access is **granted**, and optionally one for **denied** (wrong code or unknown badge).
+
+Create one automation (and one text helper) per code. In your actions, `{{ access_method }}` is `code` or `badge` and `{{ tag_id }}` is the badge ID.
+
 ## Keep PIN codes out of the database
 
 Home Assistant's recorder also stores events. To keep PIN codes out of the history database:
@@ -41,6 +52,8 @@ recorder:
   exclude:
     event_types:
       - esphome.keypad_pin
+    entities:
+      - input_text.your_keypad_code_helper
 ```
 
 Also enable *Allow the device to perform Home Assistant actions* for this device in the

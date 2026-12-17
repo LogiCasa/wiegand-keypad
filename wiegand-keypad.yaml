@@ -22,6 +22,11 @@ esphome:
   friendly_name: ${friendly_name}
   # One firmware for every module: the MAC suffix keeps device names unique.
   name_add_mac_suffix: true
+  # Shows up in Home Assistant as manufacturer "logicasa", model "wiegand-keypad",
+  # also after the device is taken over in ESPHome Builder.
+  project:
+    name: logicasa.wiegand-keypad
+    version: dev
   on_boot:
     priority: 800
     then:
